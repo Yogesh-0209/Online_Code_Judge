@@ -1,0 +1,311 @@
+{
+  "info": {
+    "name": "Online Code Judge — API Collection",
+    "description": "Test all APIs for the Online Code Judge project.\nBase URL: http://localhost:8080\n\nFolders:\n1. Questions API — GET requests to fetch questions\n2. Submit - Accepted — correct code, should return Accepted\n3. Submit - Error Cases — wrong/broken code",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "📋 1 - Questions API",
+      "item": [
+        {
+          "name": "1.1 Get All Questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/questions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "questions"]
+            },
+            "description": "Returns all questions from DB as JSON array.\nExpected: 3 questions — Two Sum, Remove Duplicates, Remove Element"
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 Get Question 1 — Two Sum",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/questions/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "questions", "1"]
+            },
+            "description": "Returns full details of Question 1 — Two Sum.\nExpected: {success:true, data:{id:1, title:'Two Sum', description:'...', difficulty:'Easy'}}"
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 Get Question 2 — Remove Duplicates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/questions/2",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "questions", "2"]
+            },
+            "description": "Returns full details of Question 2 — Remove Duplicates from Sorted Array."
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 Get Question 3 — Remove Element",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/questions/3",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "questions", "3"]
+            },
+            "description": "Returns full details of Question 3 — Remove Element."
+          },
+          "response": []
+        },
+        {
+          "name": "1.5 Get Question — ID Not Found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/questions/99",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "questions", "99"]
+            },
+            "description": "Test with a question ID that does not exist.\nExpected: {success:false, message:'Question not found'}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "✅ 2 - Submit — Accepted (Correct Code)",
+      "item": [
+        {
+          "name": "2.1 Submit Q1 Two Sum — ACCEPTED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": 1,\n  \"code\": \"import java.util.Scanner;\\nimport java.util.HashMap;\\npublic class Temp {\\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n        int n = sc.nextInt();\\n        int[] nums = new int[n];\\n        for (int i = 0; i < n; i++) nums[i] = sc.nextInt();\\n        int target = sc.nextInt();\\n        HashMap<Integer, Integer> map = new HashMap<>();\\n        for (int i = 0; i < n; i++) {\\n            int complement = target - nums[i];\\n            if (map.containsKey(complement)) {\\n                System.out.println(map.get(complement) + \\\" \\\" + i);\\n                return;\\n            }\\n            map.put(nums[i], i);\\n        }\\n    }\\n}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/submit",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "submit"]
+            },
+            "description": "Correct Two Sum solution using HashMap.\nExpected verdict: Accepted\nExpected: 5/5 test cases passed"
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 Submit Q2 Remove Duplicates — ACCEPTED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": 2,\n  \"code\": \"import java.util.Scanner;\\npublic class Temp {\\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n        int n = sc.nextInt();\\n        int[] nums = new int[n];\\n        for (int i = 0; i < n; i++) nums[i] = sc.nextInt();\\n        if (n == 0) { System.out.println(0); return; }\\n        int k = 1;\\n        for (int i = 1; i < n; i++) {\\n            if (nums[i] != nums[i - 1]) {\\n                nums[k] = nums[i];\\n                k++;\\n            }\\n        }\\n        System.out.println(k);\\n        StringBuilder sb = new StringBuilder();\\n        for (int i = 0; i < k; i++) {\\n            if (i > 0) sb.append(\\\" \\\");\\n            sb.append(nums[i]);\\n        }\\n        System.out.println(sb.toString());\\n    }\\n}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/submit",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "submit"]
+            },
+            "description": "Correct Remove Duplicates solution using two pointers.\nExpected verdict: Accepted\nExpected: 5/5 test cases passed"
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 Submit Q3 Remove Element — ACCEPTED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": 3,\n  \"code\": \"import java.util.Scanner;\\npublic class Temp {\\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n        int n = sc.nextInt();\\n        int[] nums = new int[n];\\n        for (int i = 0; i < n; i++) nums[i] = sc.nextInt();\\n        int val = sc.nextInt();\\n        int k = 0;\\n        for (int i = 0; i < n; i++) {\\n            if (nums[i] != val) {\\n                nums[k] = nums[i];\\n                k++;\\n            }\\n        }\\n        System.out.println(k);\\n        if (k > 0) {\\n            StringBuilder sb = new StringBuilder();\\n            for (int i = 0; i < k; i++) {\\n                if (i > 0) sb.append(\\\" \\\");\\n                sb.append(nums[i]);\\n            }\\n            System.out.println(sb.toString());\\n        }\\n    }\\n}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/submit",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "submit"]
+            },
+            "description": "Correct Remove Element solution.\nExpected verdict: Accepted\nExpected: 5/5 test cases passed"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "❌ 3 - Submit — Error Cases",
+      "item": [
+        {
+          "name": "3.1 Submit — WRONG ANSWER (intentionally wrong)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": 1,\n  \"code\": \"import java.util.Scanner;\\npublic class Temp {\\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n        int n = sc.nextInt();\\n        System.out.println(\\\"0 2\\\");\\n    }\\n}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/submit",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "submit"]
+            },
+            "description": "Submits hardcoded wrong answer for Two Sum.\nExpected verdict: Wrong Answer\nShould show: Test Case 2 failed / Expected: 1 2 / Got: 0 2"
+          },
+          "response": []
+        },
+        {
+          "name": "3.2 Submit — COMPILATION ERROR (syntax mistake)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": 1,\n  \"code\": \"public class Temp {\\n    public static void main(String[] args) {\\n        int x =\\n    }\\n}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/submit",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "submit"]
+            },
+            "description": "Code with a syntax error — missing value after =\nExpected verdict: Compilation Error\nShould show the javac compiler error message"
+          },
+          "response": []
+        },
+        {
+          "name": "3.3 Submit — TIME LIMIT EXCEEDED (infinite loop)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": 1,\n  \"code\": \"public class Temp {\\n    public static void main(String[] args) {\\n        while (true) {\\n            // infinite loop on purpose\\n        }\\n    }\\n}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/submit",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "submit"]
+            },
+            "description": "Code with an infinite loop.\nExpected verdict: Time Limit Exceeded\nServer kills the process after 2 seconds"
+          },
+          "response": []
+        },
+        {
+          "name": "3.4 Submit — RUNTIME ERROR (array out of bounds)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": 1,\n  \"code\": \"public class Temp {\\n    public static void main(String[] args) {\\n        int[] arr = new int[3];\\n        System.out.println(arr[10]);\\n    }\\n}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/submit",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "submit"]
+            },
+            "description": "Code that throws ArrayIndexOutOfBoundsException at runtime.\nExpected verdict: Runtime Error\nShould show the exception message"
+          },
+          "response": []
+        },
+        {
+          "name": "3.5 Submit — Empty Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": 1,\n  \"code\": \"\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/submit",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "submit"]
+            },
+            "description": "Submit with empty code string.\nExpected: {success:false, message:'Code is empty'}"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}

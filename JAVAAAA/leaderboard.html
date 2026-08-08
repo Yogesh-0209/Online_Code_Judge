@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - Online Code Judge</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .leaderboard-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .leaderboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .leaderboard-title {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .leaderboard-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .leaderboard-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .rank-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .rank-gold { background: #FFD700; color: #333; }
+        .rank-silver { background: #C0C0C0; color: #333; }
+        .rank-bronze { background: #CD7F32; color: white; }
+        .rank-default { background: #6c757d; color: white; }
+        
+        .rank-number {
+            font-size: 1.2em;
+            font-weight: bold;
+            width: 40px;
+        }
+        
+        .username-cell {
+            font-weight: 500;
+        }
+        
+        .score-cell {
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .success-rate {
+            color: #28a745;
+            font-weight: 500;
+        }
+        
+        .rank-title {
+            font-size: 0.8em;
+            color: #666;
+            margin-left: 8px;
+        }
+        
+        .loading-message {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .error-message {
+            text-align: center;
+            padding: 20px;
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .filter-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .filter-container select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 0 10px;
+        }
+        
+        .user-rank-highlight {
+            background: #e7f3ff !important;
+            font-weight: bold;
+        }
+        
+        .nav-links {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .nav-links a {
+            color: #007bff;
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 8px 16px;
+            border: 1px solid #007bff;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: #007bff;
+            color: white;
+        }
+        
+        .refresh-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: background 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: #218838;
+        }
+        
+        @media (max-width: 768px) {
+            .leaderboard-container {
+                padding: 10px;
+            }
+            
+            .leaderboard-table {
+                font-size: 0.9em;
+            }
+            
+            .leaderboard-table th,
+            .leaderboard-table td {
+                padding: 8px 4px;
+            }
+            
+            .rank-title {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <span class="brand">Online Code Judge</span>
+    <span class="subtitle">🏆 Leaderboard</span>
+</nav>
+
+<div class="leaderboard-container">
+    <div class="nav-links">
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="index.html">📝 Problems</a>
+        <a href="leaderboard.html">🏆 Leaderboard</a>
+        <button class="refresh-btn" onclick="refreshLeaderboard()">🔄 Refresh</button>
+    </div>
+
+    <div class="leaderboard-header">
+        <h1 class="leaderboard-title">🏆 Leaderboard</h1>
+        <p>Top performers in the Online Code Judge</p>
+    </div>
+
+    <div class="stats-container" id="statsContainer">
+        <div class="stat-card">
+            <div class="stat-number" id="totalUsers">-</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="topScore">-</div>
+            <div class="stat-label">Highest Score</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="avgScore">-</div>
+            <div class="stat-label">Average Score</div>
+        </div>
+    </div>
+
+    <div class="filter-container">
+        <label for="limitSelect">Show top:</label>
+        <select id="limitSelect" onchange="refreshLeaderboard()">
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="0">All</option>
+        </select>
+    </div>
+
+    <div id="loadingMessage" class="loading-message">
+        Loading leaderboard...
+    </div>
+
+    <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+    <div id="leaderboardContent" style="display: none;">
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Username</th>
+                    <th>Score</th>
+                    <th>Problems Solved</th>
+                    <th>Total Submissions</th>
+                    <th>Success Rate</th>
+                    <th>Title</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+                <!-- Leaderboard entries will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+let currentUser = null;
+let leaderboardData = [];
+
+// Check authentication and get current user
+function checkAuth() {
+    const user = localStorage.getItem('user');
+    if (!user) {
+        window.location.href = 'login.html';
+        return null;
+    }
+    
+    try {
+        currentUser = JSON.parse(user);
+        return currentUser;
+    } catch (e) {
+        console.error('Error parsing user data:', e);
+        window.location.href = 'login.html';
+        return null;
+    }
+}
+
+// Load leaderboard statistics
+async function loadStats() {
+    try {
+        const response = await fetch('/api/leaderboard/stats');
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('totalUsers').textContent = result.data.totalUsers;
+            
+            if (result.data.topUsers && result.data.topUsers.length > 0) {
+                document.getElementById('topScore').textContent = result.data.topUsers[0].totalScore;
+                
+                // Calculate average score
+                const totalScore = result.data.topUsers.reduce((sum, user) => sum + user.totalScore, 0);
+                const avgScore = Math.round(totalScore / result.data.topUsers.length);
+                document.getElementById('avgScore').textContent = avgScore;
+            }
+        }
+    } catch (error) {
+        console.error('Error loading stats:', error);
+    }
+}
+
+// Load leaderboard data
+async function loadLeaderboard() {
+    const limitSelect = document.getElementById('limitSelect');
+    const limit = limitSelect.value;
+    
+    let url = '/api/leaderboard';
+    if (limit > 0) {
+        url += `/top/${limit}`;
+    }
+    
+    try {
+        const response = await fetch(url);
+        const result = await response.json();
+        
+        if (result.success) {
+            leaderboardData = result.data;
+            displayLeaderboard();
+        } else {
+            showError('Failed to load leaderboard: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error loading leaderboard:', error);
+        showError('Network error. Please try again.');
+    }
+}
+
+// Display leaderboard in table
+function displayLeaderboard() {
+    const tbody = document.getElementById('leaderboardBody');
+    tbody.innerHTML = '';
+    
+    leaderboardData.forEach((entry, index) => {
+        const row = document.createElement('tr');
+        
+        // Highlight current user
+        if (currentUser && entry.userId === currentUser.id) {
+            row.classList.add('user-rank-highlight');
+        }
+        
+        row.innerHTML = `
+            <td>
+                <span class="rank-number">${entry.rank}</span>
+                <span class="rank-badge ${entry.rankClass}">${entry.rank}</span>
+            </td>
+            <td class="username-cell">${escapeHtml(entry.username)}</td>
+            <td class="score-cell">${entry.totalScore}</td>
+            <td>${entry.problemsSolved}</td>
+            <td>${entry.totalSubmissions}</td>
+            <td class="success-rate">${entry.successRate}%</td>
+            <td>
+                <span class="rank-title">${escapeHtml(entry.rankTitle)}</span>
+            </td>
+        `;
+        
+        tbody.appendChild(row);
+    });
+    
+    // Hide loading, show content
+    document.getElementById('loadingMessage').style.display = 'none';
+    document.getElementById('leaderboardContent').style.display = 'block';
+}
+
+// Refresh leaderboard
+async function refreshLeaderboard() {
+    document.getElementById('loadingMessage').style.display = 'block';
+    document.getElementById('leaderboardContent').style.display = 'none';
+    document.getElementById('errorMessage').style.display = 'none';
+    
+    await Promise.all([loadStats(), loadLeaderboard()]);
+}
+
+// Show error message
+function showError(message) {
+    const errorElement = document.getElementById('errorMessage');
+    errorElement.textContent = message;
+    errorElement.style.display = 'block';
+    
+    document.getElementById('loadingMessage').style.display = 'none';
+    document.getElementById('leaderboardContent').style.display = 'none';
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    const user = checkAuth();
+    if (user) {
+        refreshLeaderboard();
+    }
+});
+
+// Auto-refresh every 30 seconds
+setInterval(() => {
+    if (currentUser) {
+        refreshLeaderboard();
+    }
+}, 30000);
+</script>
+
+</body>
+</html>

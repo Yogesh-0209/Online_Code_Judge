@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Code Judge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Top navbar -->
+<nav class="navbar">
+    <span class="brand">Online Code Judge</span>
+    <span class="subtitle">Phase 2 Demo — Code Titans</span>
+    <div class="nav-links">
+        <a href="index.html" class="nav-link">Problems</a>
+        <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+        <span id="authLinks">
+            <a href="login.html" class="nav-link">Login</a>
+            <a href="register.html" class="nav-link">Register</a>
+        </span>
+        <span id="userLinks" style="display: none;">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <button onclick="logout()" class="nav-link logout-link">Logout</button>
+        </span>
+    </div>
+</nav>
+
+<div class="main-container">
+
+    <!-- LEFT PANEL: Problem Statement -->
+    <div class="left-panel">
+
+        <!-- Question selector dropdown -->
+        <div class="question-selector">
+            <label for="questionSelect">Select Question:</label>
+            <select id="questionSelect" onchange="loadQuestion()">
+                <option value="">-- Choose a Question --</option>
+                <!-- Options are filled by JavaScript from /api/questions -->
+            </select>
+        </div>
+
+        <!-- Difficulty badge + title (shown after selecting) -->
+        <div id="problemHeader" class="problem-header hidden">
+            <span id="difficultyBadge" class="badge"></span>
+            <h2 id="problemTitle"></h2>
+        </div>
+
+        <!-- Problem description text -->
+        <div id="problemDescription" class="problem-description">
+            <p class="placeholder-text">Select a question above to see the problem statement.</p>
+        </div>
+
+    </div>
+
+    <!-- RIGHT PANEL: Code Editor + Submit + Output -->
+    <div class="right-panel">
+
+        <!-- Code textarea -->
+        <div class="editor-header">
+            <span>Java Code Editor</span>
+            <button class="clear-btn" onclick="clearCode()">Clear</button>
+        </div>
+        <textarea
+            id="codeArea"
+            class="code-editor"
+            placeholder="// Write your Java solution here&#10;// Your class MUST be named: Temp&#10;&#10;public class Temp {&#10;    public static void main(String[] args) {&#10;        // your code here&#10;    }&#10;}"
+            spellcheck="false">
+        </textarea>
+
+        <!-- Submit button -->
+        <div class="button-row">
+            <button id="submitBtn" class="submit-btn" onclick="submitCode()">
+                &#9654; Submit
+            </button>
+            <span id="loadingText" class="loading-text hidden">Judging your code...</span>
+        </div>
+
+        <!-- Output / Result box -->
+        <div id="outputBox" class="output-box hidden">
+            <div id="verdictLine" class="verdict-line"></div>
+            <pre id="outputDetails" class="output-details"></pre>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// Check authentication status and update navigation
+function checkAuth() {
+    const user = localStorage.getItem('user');
+    if (user) {
+        // User is logged in
+        document.getElementById('authLinks').style.display = 'none';
+        document.getElementById('userLinks').style.display = 'inline';
+    } else {
+        // User is not logged in
+        document.getElementById('authLinks').style.display = 'inline';
+        document.getElementById('userLinks').style.display = 'none';
+    }
+}
+
+// Logout function
+function logout() {
+    localStorage.removeItem('sessionToken');
+    localStorage.removeItem('user');
+    checkAuth();
+    window.location.href = 'login.html';
+}
+
+// Check auth on page load
+document.addEventListener('DOMContentLoaded', function() {
+    checkAuth();
+});
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>
